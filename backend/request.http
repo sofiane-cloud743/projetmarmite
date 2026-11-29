@@ -1,0 +1,70 @@
+### Extension "REST Client" de VS Code. Lance d'abord : npm run migrate && npm run dev
+@host = http://localhost:3000
+
+### Santé
+GET {{host}}/healthz
+
+### Inscription (le rôle est toujours "user")
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{ "email": "claire@example.com", "name": "Claire", "password": "Claire1234" }
+
+### Connexion user (copie le token dans la variable ci-dessous)
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "alice@example.com", "password": "Alice1234" }
+
+### Connexion admin
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "admin@example.com", "password": "Admin1234" }
+
+@token = COLLE_LE_TOKEN_ICI
+
+### Mes recettes + publiques, avec recherche et pagination
+GET {{host}}/api/recipes?search=cr&page=1&limit=5
+Authorization: Bearer {{token}}
+
+### Créer une recette
+POST {{host}}/api/recipes
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "title": "Riz au lait", "description": "Dessert", "steps": "Cuire doucement.", "isPublic": true,
+  "ingredients": [ { "ingredientId": 14, "quantity": 150 }, { "ingredientId": 5, "quantity": 1000 } ] }
+
+### Restriction : id invalide -> 422
+GET {{host}}/api/recipes/abc
+Authorization: Bearer {{token}}
+
+### Restriction : recette privée d'un autre -> 404
+GET {{host}}/api/recipes/2
+Authorization: Bearer {{token}}
+
+### Restriction : un user ne crée pas d'ingrédient -> 403
+POST {{host}}/api/ingredients
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "name": "Cannelle", "unit": "g" }
+
+### Restriction : un user ne liste pas les utilisateurs -> 403
+GET {{host}}/api/users
+Authorization: Bearer {{token}}
+
+### Sans token -> 401
+GET {{host}}/api/shopping-lists
+
+### Créer une liste puis y importer une recette
+POST {{host}}/api/shopping-lists
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "name": "Courses du week-end" }
+
+###
+POST {{host}}/api/shopping-lists/1/import-recipe/1
+Authorization: Bearer {{token}}

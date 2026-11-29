@@ -1,0 +1,15 @@
+services:
+  db:
+    image: postgres:16
+    container_name: recettes-db
+    environment:
+      POSTGRES_DB: recettes
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - recettes-data:/var/lib/postgresql/data
+
+volumes:
+  recettes-data:
