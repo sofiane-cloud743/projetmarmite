@@ -25,6 +25,22 @@ async function readBody(body = {}) {
   if (body.description !== undefined && typeof body.description !== 'string') return { error: 'Description invalide' };
   if (body.steps !== undefined && typeof body.steps !== 'string') return { error: 'Étapes invalides' };
   if (body.isPublic !== undefined && typeof body.isPublic !== 'boolean') return { error: 'isPublic doit être un booléen' };
+
+  let prepTime = null;
+  if (body.prepTime !== undefined && body.prepTime !== null && body.prepTime !== '') {
+    const parsedPrepTime =
+      typeof body.prepTime === 'number'
+        ? body.prepTime
+        : typeof body.prepTime === 'string' && body.prepTime.trim() !== ''
+          ? Number(body.prepTime)
+          : NaN;
+
+    if (!Number.isInteger(parsedPrepTime) || parsedPrepTime <= 0) {
+      return { error: 'prepTime doit être un entier supérieur à 0' };
+    }
+    prepTime = parsedPrepTime;
+  }
+
   const list = body.ingredients ?? [];
   if (!Array.isArray(list)) return { error: 'ingredients doit être un tableau' };
 
@@ -46,6 +62,7 @@ async function readBody(body = {}) {
       description: body.description ?? '',
       steps: body.steps ?? '',
       isPublic: body.isPublic ?? false,
+      prepTime,
     },
     items,
   };

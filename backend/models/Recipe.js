@@ -6,4 +6,5 @@ export const Recipe = sequelize.define('Recipe', {
   description: { type: DataTypes.TEXT, allowNull: false, defaultValue: '' },
   steps: { type: DataTypes.TEXT, allowNull: false, defaultValue: '' },
   isPublic: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
+  prepTime: { type: DataTypes.INTEGER, allowNull: true },
 });
