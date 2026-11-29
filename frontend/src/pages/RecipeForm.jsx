@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api.js';
 
-const EMPTY = { title: '', description: '', steps: '', isPublic: false };
+const EMPTY = { title: '', description: '', prepTime: '', steps: '', isPublic: false };
 
 export default function RecipeForm({ id, onCancel, onSaved }) {
   const [form, setForm] = useState(EMPTY);
@@ -18,7 +18,13 @@ export default function RecipeForm({ id, onCancel, onSaved }) {
     if (!id) return;
     api(`/api/recipes/${id}`)
       .then((r) => {
-        setForm({ title: r.title, description: r.description, steps: r.steps, isPublic: r.isPublic });
+        setForm({
+          title: r.title,
+          description: r.description,
+          prepTime: r.prepTime ?? '',
+          steps: r.steps,
+          isPublic: r.isPublic,
+        });
         setRows(
           r.items.length
             ? r.items.map((i) => ({ ingredientId: String(i.ingredientId), quantity: String(i.quantity) }))
@@ -37,6 +43,7 @@ export default function RecipeForm({ id, onCancel, onSaved }) {
     setError('');
     const body = {
       ...form,
+      prepTime: form.prepTime === '' ? null : Number(form.prepTime),
       ingredients: rows
         .filter((r) => r.ingredientId !== '')
         .map((r) => ({ ingredientId: Number(r.ingredientId), quantity: Number(r.quantity) })),
@@ -63,6 +70,15 @@ export default function RecipeForm({ id, onCancel, onSaved }) {
         </label>
         <label>Description
           <input value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+        </label>
+        <label>Temps de préparation (min)
+          <input
+            type="number"
+            min="1"
+            step="1"
+            value={form.prepTime}
+            onChange={(e) => setForm({ ...form, prepTime: e.target.value })}
+          />
         </label>
 
         <fieldset>
