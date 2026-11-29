@@ -56,6 +56,9 @@ export default function RecipeView({ id, user, onBack, onEdit }) {
     <section className="recipe">
       <button className="btn link" onClick={onBack}>Retour aux recettes</button>
       <h1>{recipe.title}</h1>
+      {recipe.prepTime != null && (
+        <p className="meta">Temps de préparation : {recipe.prepTime} min</p>
+      )}
       <p className="meta">
         Par {isOwner ? 'moi' : recipe.owner?.name} – recette {recipe.isPublic ? 'publique' : 'privée'}
       </p>
