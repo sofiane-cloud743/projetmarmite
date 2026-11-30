@@ -18,7 +18,6 @@ const loadList = (id) =>
     order: [[{ model: ShoppingListItem, as: 'items' }, 'id', 'ASC']],
   });
 
-
 async function findList(req, res, { write = false } = {}) {
   const list = await ShoppingList.findByPk(req.params.id);
   const isOwner = list && list.ownerId === req.user.id;
@@ -39,7 +38,6 @@ async function addToList(listId, ingredientId, quantity) {
   if (existing) return existing.update({ quantity: existing.quantity + quantity });
   return ShoppingListItem.create({ shoppingListId: listId, ingredientId, quantity });
 }
-
 
 router.get('/', asyncHandler(async (req, res) => {
   const pagination = parsePagination(req.query);
@@ -82,14 +80,12 @@ router.put('/:id', validateIds('id'), asyncHandler(async (req, res) => {
   res.json(await loadList(list.id));
 }));
 
-
 router.delete('/:id', validateIds('id'), asyncHandler(async (req, res) => {
   const list = await findList(req, res);
   if (!list) return;
   await list.destroy();
   res.status(204).end();
 }));
-
 
 router.post('/:id/items', validateIds('id'), asyncHandler(async (req, res) => {
   const list = await findList(req, res, { write: true });
@@ -101,6 +97,16 @@ router.post('/:id/items', validateIds('id'), asyncHandler(async (req, res) => {
   if (!(await Ingredient.findByPk(ingredientId))) return res.status(404).json({ error: 'Ingrédient introuvable' });
   await addToList(list.id, ingredientId, quantity);
   res.status(201).json(await loadList(list.id));
+}));
+
+router.delete('/:id/items', validateIds('id'), asyncHandler(async (req, res) => {
+  if (req.query.checked !== 'true') {
+    return res.status(422).json({ error: 'Le paramètre query checked=true est requis' });
+  }
+  const list = await findList(req, res, { write: true });
+  if (!list) return;
+  await ShoppingListItem.destroy({ where: { shoppingListId: list.id, checked: true } });
+  res.json(await loadList(list.id));
 }));
 
 router.put('/:id/items/:itemId', validateIds('id', 'itemId'), asyncHandler(async (req, res) => {
@@ -129,7 +135,6 @@ router.delete('/:id/items/:itemId', validateIds('id', 'itemId'), asyncHandler(as
   if (!deleted) return res.status(404).json({ error: 'Article introuvable' });
   res.json(await loadList(list.id));
 }));
-
 
 router.post('/:id/import-recipe/:recipeId', validateIds('id', 'recipeId'), asyncHandler(async (req, res) => {
   const list = await findList(req, res, { write: true });

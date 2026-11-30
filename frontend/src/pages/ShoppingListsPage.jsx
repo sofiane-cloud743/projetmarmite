@@ -4,7 +4,6 @@ import { formatQty } from '../format.js';
 import DataTable from '../components/DataTable.jsx';
 import ConfirmModal from '../components/ConfirmModal.jsx';
 
-
 function ShoppingListDetail({ id, user, onBack }) {
   const [list, setList] = useState(null);
   const [ingredients, setIngredients] = useState([]);
@@ -21,7 +20,6 @@ function ShoppingListDetail({ id, user, onBack }) {
       .catch(() => {});
   }, [id]);
 
-  
   async function change(path, options) {
     setError('');
     try {
@@ -93,6 +91,15 @@ function ShoppingListDetail({ id, user, onBack }) {
         )}
         <footer>
           {list.items.length > 0 && <p>{done} sur {list.items.length} dans le panier</p>}
+          {canEdit && done > 0 && (
+            <button
+              type="button"
+              className="btn danger-ghost"
+              onClick={() => change('/items?checked=true', { method: 'DELETE' })}
+            >
+              Retirer les articles cochés
+            </button>
+          )}
         </footer>
       </article>
 
