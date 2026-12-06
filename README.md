@@ -111,5 +111,5 @@ compose.yml  PostgreSQL
 
 ## Vidéo de démonstration
 
-Lien : à compléter (YouTube non répertorié ou Drive en accès public, pas de lien expirable).
+Lien : https://drive.google.com/file/d/1mgj7E8KX9fguY-WHdDK7RJjWMXtENHOH/view?usp=sharing 
 Contenu : parcours utilisateur, parcours administrateur, restrictions d'accès, utilisation du composant `DataTable`.
