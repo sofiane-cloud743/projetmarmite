@@ -5,7 +5,7 @@ export const getToken = () => localStorage.getItem(TOKEN_KEY);
 export const setToken = (token) =>
   token ? localStorage.setItem(TOKEN_KEY, token) : localStorage.removeItem(TOKEN_KEY);
 
-// ?a=1&b=2 sans les valeurs vides / false
+
 export function qs(params) {
   const search = new URLSearchParams();
   Object.entries(params).forEach(([key, value]) => {
